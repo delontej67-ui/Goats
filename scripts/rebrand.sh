@@ -2,13 +2,13 @@
 set -euo pipefail
 TAG="3.1.0"
 
-curl -sL "https://github.com/PlayCover/PlayCover/archive/refs/tags/$TAG.zip" -o /tmp/pc.zip
-unzip -q /tmp/pc.zip
-shopt -s dotglob
-mv "PlayCover-$TAG"/* .
-rm -rf "PlayCover-$TAG"
-git init -q -b main
+TMP=$(mktemp -d)
+curl -sL "https://github.com/PlayCover/PlayCover/archive/refs/tags/$TAG.zip" -o "$TMP/pc.zip"
+unzip -q "$TMP/pc.zip" -d "$TMP"
+rsync -a --exclude '.git' --exclude '.github' "$TMP/PlayCover-$TAG/" .
+rm -rf "$TMP"
 
+[ -d .git ] || git init -q -b main
 git add -A >/dev/null
 git mv PlayCover.xcodeproj Goats.xcodeproj
 git mv PlayCover Goats
